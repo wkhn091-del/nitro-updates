@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>ניטרו — מרוץ מטורף</title>
 <link rel="preload" as="image" href="./assets/images/driver/driver_fullbody_car.jpeg" fetchpriority="high">
-  <script type="module" crossorigin src="./assets/index-BV_Yatsc.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B48vTXpe.css">
+  <script type="module" crossorigin src="./assets/index-DtuxhKHk.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dl_Ig7kQ.css">
 </head>
 <body>
 <canvas id="game" aria-label="משחק מרוצים" data-i18n-aria="app.canvas"></canvas>
@@ -332,6 +332,16 @@
       </div>
       <div class="set-pane" data-pane="music" hidden>
         <div class="set"><label data-i18n="set.music">מוזיקה</label><input type="range" id="music" min="0" max="1" step="0.05"></div>
+        <div class="song-filter">
+          <button type="button" class="btn song-filter-btn" id="songFilterBtn" aria-expanded="false" aria-controls="songFilterPanel"><span data-i18n="filter.premium">סינון פרימיום</span></button>
+          <div class="song-filter-panel" id="songFilterPanel" hidden>
+            <div class="seg" data-set="songFilter">
+              <button data-v="all" data-i18n="filter.all">הכל</button>
+              <button data-v="instrumental" data-i18n="filter.instrumental">בלי מילים</button>
+              <button data-v="lyrics" data-i18n="filter.lyrics">עם מילים</button>
+            </div>
+          </div>
+        </div>
         <div class="set"><label data-i18n="my.mode">שירים במרוץ</label>
           <div class="seg" data-set="myMusic"><button data-v="off" data-i18n="my.off">של המשחק</button><button data-v="mix" data-i18n="my.mix">יחד</button><button data-v="only" data-i18n="my.only">רק שלי</button></div></div>
         <div class="my-songs">
