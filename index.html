@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ניטרו">
+<meta name="description" content="ניטרו — משחק מרוצים תלת־ממדי לטלפון שעובד גם בלי אינטרנט">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>ניטרו — מרוץ מטורף</title>
+<link rel="preload" as="image" href="./assets/images/driver/driver_fullbody_car.jpeg" fetchpriority="high">
+  <script type="module" crossorigin src="./assets/index-BV_Yatsc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B48vTXpe.css">
+</head>
+<body>
+<canvas id="game" aria-label="משחק מרוצים" data-i18n-aria="app.canvas"></canvas>
+<div id="ui">
+  <section id="loading" class="screen show">
+    <!-- key art: cinematic driver & car hero shots, crossfading with a slow push-in -->
+    <div class="ka-stage" aria-hidden="true">
+      <div class="ka ka1" style="background-image: url(./assets/images/driver/driver_fullbody_car.jpeg)"></div>
+      <div class="ka ka2" style="background-image: url(./assets/images/driver/driver_portrait_street.jpeg)"></div>
+      <div class="ka ka3" style="background-image: url(./assets/images/driver/driver_podium_victory.jpeg)"></div>
+      <div class="ka ka4" style="background-image: url(./assets/keyart/hero.webp)"></div>
+      <div class="ka-shade"></div>
+    </div>
+    <div class="load-brand">
+      <div class="logo"><span class="stripe"></span><span data-i18n="app.name">ניטרו</span></div>
+      <div class="sub" data-i18n="load.sub">מרוץ מטורף · עובד גם בלי אינטרנט</div>
+    </div>
+    <div class="load-inner">
+      <p class="tip"><b data-i18n="load.tipLabel">טיפ</b><span id="loadTip"></span></p>
+      <div class="load-row"><span id="loadMsg" data-i18n="load.car">טוען מכונית ומסלול…</span><span id="loadPct">0%</span></div>
+      <div class="bar"><i id="loadBar"></i></div>
+    </div>
+  </section>
+
+  <section id="replay" class="screen">
+    <div class="rp-badge"><i></i><b data-i18n="rp.title">שידור חוזר</b><span id="rpCam"></span></div>
+    <div class="rp-foot"><div class="rp-bar"><i id="rpBar"></i></div>
+      <div class="rp-btns"><button class="btn" id="rpSpeed">×1</button><button class="btn" id="rpSkip">+10″</button><button class="btn primary" id="rpExit" data-i18n="rp.exit">סיום</button></div></div>
+  </section>
+
+  <section id="menu" class="screen lobby">
+    <header class="lb-top">
+      <div class="lb-brand-group">
+        <div class="logo small"><span class="stripe"></span><span data-i18n="app.name">ניטרו</span></div>
+        <button class="lb-driver" id="btnDriverBadge" type="button" aria-label="נהג"><img src="./assets/images/driver/driver_portrait_street.jpeg" alt="" loading="lazy"><span class="lbd-meta"><b id="lbDrvNum">#7</b><small id="lbDrvName">PRO</small></span></button>
+      </div>
+      <div class="lb-res">
+        <span class="pill" id="offlinePill" data-i18n="offline.checking">בודק מצב אופליין…</span>
+        <button class="pill link" id="btnInstall" hidden data-i18n="menu.install">התקנה כאפליקציה</button>
+        <span class="lb-stat stars" id="lbStars">★ 0</span>
+        <span class="lb-stat coins"><i class="coin"></i><b id="coins">0</b></span>
+        <button class="icon-btn" id="btnSettings" aria-label="הגדרות" data-i18n-aria="menu.settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </header>
+    <div class="lb-car" id="lbCar"><div class="lbc-name"><b id="lbCarName"></b><span class="cls" id="lbCarCls"></span></div><small id="lbCarSub"></small><span class="lb-hint" id="lbHint" data-i18n="lb.drag">↔ גררו כדי לסובב</span></div>
+    <aside class="lb-side">
+      <nav class="lb-tiles">
+        <button class="tile" id="btnGarage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-6 9 6v9H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg><span data-i18n="lb.garage">מוסך</span></button>
+        <button class="tile" id="btnUpgrades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6M6 20l6-6 6 6M6 10l6-6 6 6"/></svg><span data-i18n="lb.upgrades">שדרוגים</span></button>
+        <button class="tile career" id="btnCareer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg><span data-i18n="menu.career">קריירה</span><small id="careerStars">★ 0</small></button>
+        <button class="tile online" id="btnOnline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span data-i18n="menu.online">אונליין</span><i class="dot" id="onlineDot" hidden></i></button>
+        <button class="tile openworld" id="btnOpenWorld"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7zM9 4v13M15 7v13"/></svg><span data-i18n="menu.openworld">עיר פתוחה (GTA)</span></button>
+      </nav>
+    </aside>
+    <div class="lb-hidden" hidden><div id="trackCard"><b id="trackIdx"></b><span id="trackSub"></span><button id="trackPrev"></button><div id="trackName"></div><button id="trackNext"></button><div id="trackMeta"></div><span id="bestLabel"></span><b id="bestLap"></b></div></div>
+    <footer class="lb-dock">
+      <div class="lb-pick">
+        <div class="lb-modes">
+        <div class="seg mode mini" id="modeSeg" role="group" aria-label="מצב משחק" data-i18n-aria="menu.modeGroup"><button data-v="race" data-i18n="mode.race">מרוץ</button><button data-v="time" data-i18n="mode.time">נגד השעון</button><button data-v="drift" data-i18n="mode.drift">דריפט</button></div>
+        <div class="seg tod mini" id="todSeg" role="group" aria-label="שעה ביום" data-i18n-aria="menu.todGroup"><button data-v="day" data-i18n="tod.day">צהריים</button><button data-v="sunset" data-i18n="tod.sunset">שקיעה</button><button data-v="night" data-i18n="tod.night">לילה</button></div>
+        </div>
+        <div class="lb-tracks" id="lbTracks" role="listbox" aria-label="מסלול" data-i18n-aria="menu.track"></div>
+      </div>
+      <button class="btn primary race-cta" id="btnRace"><span data-i18n="menu.race">מרוץ</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7z"/></svg><span class="kbd">Enter</span></button>
+    </footer>
+    <div class="stage-note" id="stageNote" hidden data-i18n="menu.stage"></div>
+  </section>
+
+  <section id="career" class="screen">
+    <div class="wide-col career-col">
+      <div class="on-top"><button class="back" id="careerBack" aria-label="חזרה" data-i18n-aria="g.backAria" data-i18n="g.back">→ חזרה</button>
+        <b class="cr-title" data-i18n="cr.title">קריירה</b><span class="pill cr-total" id="crTotal">★ 0</span><span class="pill coins"><i class="coin"></i><b id="crCoins">0</b></span></div>
+      <div class="on-pane">
+        <div class="on-side cr-side"><div class="cr-chapters" id="crChapters"></div><div class="cr-brief" id="crBrief"></div></div>
+        <div class="on-main cr-main"><div class="cr-events" id="crEvents"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="garage" class="screen">
+    <div class="menu-col garage-col">
+      <div class="g-top"><button class="back" id="garageBack" aria-label="חזרה" data-i18n-aria="g.backAria" data-i18n="g.back">→ חזרה</button><button class="pill" id="btnShowroom3D" data-i18n="sr.open3d">חדר 3D</button><button class="pill" id="btnDoors" hidden data-i18n="g.doorsOpen">פתח דלתות</button><button class="pill" id="btnSeat" hidden data-i18n="g.seatIn">לרכב</button><span class="pill coins"><i class="coin"></i><b id="gCoins">0</b></span></div>
+      <div class="g-head">
+        <button class="tc-arrow" id="carPrev" aria-label="המכונית הקודמת" data-i18n-aria="g.prevCar" data-i18n="arrow.prev">›</button>
+        <div class="g-title"><div class="g-name"><span class="g-cls" id="gCls">B</span><b id="gName">קונספט GT</b></div><div class="g-sub" id="gSub"></div><div class="g-drv" id="gDrv"></div></div>
+        <button class="tc-arrow" id="carNext" aria-label="המכונית הבאה" data-i18n-aria="g.nextCar" data-i18n="arrow.next">‹</button>
+      </div>
+      <div class="seg g-tabs" id="gTabs" role="tablist"><button data-v="stats" class="sel" data-i18n="g.tab.stats">נתונים</button><button data-v="upgrades" data-i18n="g.tab.upgrades">שדרוגים</button><button data-v="paint" data-i18n="g.tab.paint">צבע</button><button data-v="style" data-i18n="g.tab.style">עיצוב</button><button data-v="parts" data-i18n="g.tab.parts" id="gTabParts" hidden>חלקים</button><button data-v="driver" data-i18n="g.tab.driver">נהג</button></div>
+      <div class="g-pane" id="gpStats"><p class="g-desc" id="gDesc"></p><div class="stats" id="gStatsList"></div></div>
+      <div class="g-pane" id="gpUpgrades" hidden><div class="ups" id="gUps"></div></div>
+      <div class="g-pane" id="gpPaint" hidden>
+        <div class="g-lbl" data-i18n="g.paint">צבע</div><div class="swatches" id="swatches"></div>
+        <div class="g-lbl" data-i18n="g.rims">חישוקים</div><div class="swatches rims" id="rimSwatches"></div>
+      </div>
+      <div class="g-pane kit-pane" id="gpStyle" hidden>
+        <div class="g-lbl" data-i18n="kit.livery">מדבקות</div><div class="chips" id="kitLivery"></div>
+        <div class="g-lbl" data-i18n="kit.accent">צבע המדבקות</div><div class="swatches dots" id="kitAccent"></div>
+        <div class="g-lbl" data-i18n="kit.spoiler">כנף אחורית</div><div class="chips" id="kitSpoiler"></div>
+        <div class="g-lbl" data-i18n="kit.neon">ניאון מתחת לרכב</div><div class="swatches dots neon" id="kitNeon"></div>
+        <div class="g-lbl" data-i18n="kit.tint">כהות חלונות</div><div class="chips" id="kitTint"></div>
+        <div class="g-lbl" data-i18n="kit.plate">לוחית רישוי</div>
+        <div class="kit-plate"><span class="kp-il" aria-hidden="true">IL</span><input id="kitPlate" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="auto" aria-label="לוחית רישוי" data-i18n-aria="kit.plate"><button class="btn" id="kitPlateSave" data-i18n="kit.plateSave">שמור</button></div>
+      </div>
+      <div class="g-pane kit-pane" id="gpParts" hidden><div id="partRows"></div></div>
+      <div class="g-pane kit-pane" id="gpDriver" hidden><p class="g-desc" data-i18n="drv.hint"></p><div id="drvRows"></div></div>
+      <div class="kit-buy" id="kitBuy" hidden><div class="kb-txt" id="kitBuyTxt"></div><div class="kb-row"><button class="btn primary" id="kitBuyBtn"></button><button class="btn" id="kitBuyCancel" data-i18n="kit.cancel">ביטול</button></div></div>
+      <button class="btn primary g-action" id="gAction">נבחרה</button>
+    </div>
+    <div class="pv-bar" id="pvBar" hidden>
+      <div class="pv-title" id="pvTitle"></div>
+      <div class="pv-btns">
+        <button class="pill pv-btn" id="pvMode" data-i18n="pv.onCar">על הרכב</button>
+        <button class="pill pv-btn" id="pvReset" data-i18n="pv.reset">איפוס</button>
+        <button class="pill pv-btn" id="pvClose" data-i18n="pv.close">סגור</button>
+      </div>
+      <div class="pv-hint" data-i18n="pv.hint">גררו לסיבוב · צבטו לזום</div>
+    </div>
+    <div class="sr-overlay" id="srOverlay" hidden>
+      <div class="sr-top" id="srTop">
+        <button class="back" id="srBack" aria-label="חזרה" data-i18n-aria="g.backAria" data-i18n="g.back">→ חזרה</button>
+        <div class="seg sr-mode" role="tablist">
+          <button id="srModeCar" data-v="car" class="sel" data-i18n="sr.mode.car">רכב</button>
+          <button id="srModeDrivers" data-v="drivers" data-i18n="sr.mode.drivers">נהגים</button>
+        </div>
+        <div class="sr-car-nav" id="srCarNav">
+          <button class="tc-arrow" id="srCarPrev" aria-label="המכונית הקודמת" data-i18n-aria="g.prevCar" data-i18n="arrow.prev">›</button>
+          <b id="srCarName">קונספט GT</b>
+          <button class="tc-arrow" id="srCarNext" aria-label="המכונית הבאה" data-i18n-aria="g.nextCar" data-i18n="arrow.next">‹</button>
+        </div>
+        <span class="pill coins"><i class="coin"></i><b id="srCoins">0</b></span>
+        <button class="pill sr-classic" id="srClassicBtn" data-i18n="sr.classic">רשימה</button>
+      </div>
+      <div class="sr-badges" id="srBadges"></div>
+      <div class="sr-float" id="srFloat" hidden>
+        <div class="sr-float-head">
+          <b id="srFloatName"></b>
+          <span class="sr-float-lock" id="srFloatLock" hidden>🔒</span>
+        </div>
+        <div class="sr-float-sub" id="srFloatSub"></div>
+        <div class="sr-float-price" id="srFloatPrice" hidden></div>
+        <div class="sr-float-btns">
+          <button class="btn primary sr-btn" id="srBuyBtn" hidden></button>
+          <button class="btn sr-btn" id="srTryBtn" hidden data-i18n="sr.try">נסה</button>
+          <button class="btn primary sr-btn" id="srEquipBtn" hidden data-i18n="sr.equip">בחר</button>
+          <button class="btn sr-btn" id="srCancelBtn" hidden data-i18n="kit.cancel">ביטול</button>
+          <button class="btn sr-btn" id="srBackRowBtn" hidden data-i18n="sr.allDrivers">כל הנהגים</button>
+        </div>
+      </div>
+      <div class="sr-cats" id="srCats"></div>
+    </div>
+  </section>
+
+  <section id="online" class="screen">
+    <div class="wide-col online-col">
+      <div class="on-top"><button class="back" id="onlineBack" data-i18n="g.back">→ חזרה</button><button class="on-name" id="onName"><span data-i18n="on.you">השם שלך</span><b id="onNameV">—</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><span class="pill" id="onStatus" data-i18n="on.checking">מתחבר…</span></div>
+      <div class="seg g-tabs" id="onTabs" role="tablist"><button data-v="daily" class="sel" data-i18n="on.tab.daily">אתגר יומי</button><button data-v="board" data-i18n="on.tab.board">טבלאות</button><button data-v="live" data-i18n="on.tab.live">מרוץ חי</button></div>
+      <div class="on-pane" id="onDaily">
+        <div class="on-side">
+          <div class="track-card dl-card">
+            <div class="tc-k"><span data-i18n="dl.title">האתגר של היום</span><span class="tc-sub" id="dlDate"></span></div>
+            <div class="dl-name" id="dlTrack">—</div>
+            <div class="tc-meta" id="dlMeta"></div>
+            <div class="dl-car"><i id="dlPaint"></i><span id="dlCar">—</span><span class="dl-lent" data-i18n="dl.lent">מושאלת להיום</span></div>
+            <div class="dl-medals" id="dlMedals"></div>
+            <div class="tc-best"><span id="dlBestL" data-i18n="dl.best">התוצאה שלך היום</span><b id="dlBest">—</b></div>
+          </div>
+          <button class="btn primary" id="dlGo" data-i18n="dl.go">לנהוג באתגר</button>
+        </div>
+        <div class="on-main"><div class="on-h" data-i18n="dl.table">הטבלה של היום</div><div class="on-list" id="dlBoard"></div></div>
+      </div>
+      <div class="on-pane" id="onBoard" hidden>
+        <div class="on-side">
+          <div class="track-card bd-card">
+            <div class="tc-row"><button class="tc-arrow" id="bdPrev" aria-label="המסלול הקודם" data-i18n-aria="menu.prevTrack" data-i18n="arrow.prev">›</button><div class="tc-name" id="bdTrack">—</div><button class="tc-arrow" id="bdNext" aria-label="המסלול הבא" data-i18n-aria="menu.nextTrack" data-i18n="arrow.next">‹</button></div>
+            <div class="seg bd-cls" id="bdCls"><button data-v="" class="sel" data-i18n="bd.all">הכול</button><button data-v="D">D</button><button data-v="C">C</button><button data-v="B">B</button><button data-v="A">A</button><button data-v="S">S</button><button data-v="S+">S+</button></div>
+          </div>
+          <button class="btn small" id="bdWr" data-i18n="bd.raceWr">נגד שיא העולם</button>
+          <button class="btn small" id="bdRival" data-i18n="bd.raceRival">נגד הרוח שמעליך</button>
+          <p class="muted small" id="bdFoot"></p>
+        </div>
+        <div class="on-main"><div class="on-list tall" id="bdList"></div></div>
+      </div>
+      <div class="on-pane" id="onLive" hidden>
+        <div class="on-side">
+          <p class="on-blurb" data-i18n="lv.blurb">מרוץ בזמן אמת מול שחקנים אמיתיים, עד 6 נהגים. כל אחד נוהג במכונית שלו מהמוסך.</p>
+          <div class="lv-car" id="lvCar"></div>
+          <button class="btn primary" id="lvQuick" data-i18n="lv.quick">מרוץ מהיר</button>
+        </div>
+        <div class="on-main">
+          <button class="btn" id="lvCreate" data-i18n="lv.create">חדר פרטי לחברים</button>
+          <div class="on-h" data-i18n="lv.haveCode">קיבלתם קוד מחבר?</div>
+          <div class="lv-join"><input id="lvCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="קוד חדר" data-i18n-aria="lv.codeAria" dir="ltr"><button class="btn" id="lvJoin" data-i18n="lv.join">הצטרפות</button></div>
+          <p class="muted small" id="lvNote"></p>
+          <ol class="lv-how"><li data-i18n="lv.how1">צרו חדר פרטי ושלחו לחברים את הקוד</li><li data-i18n="lv.how2">כל אחד בוחר מכונית במוסך ולוחץ "מוכן"</li><li data-i18n="lv.how3">המארח מתחיל, וכולם מזנקים יחד באותו רגע</li></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen">
+    <div class="wide-col lobby-col">
+      <div class="on-top"><button class="back" id="lbLeave" data-i18n="lb.leave">→ יציאה מהחדר</button><span class="pill" id="lbNet"></span></div>
+      <div class="on-pane">
+        <div class="on-side">
+          <div class="lb-head"><div class="lb-code"><span id="lbKind" data-i18n="lb.private">חדר פרטי · קוד</span><b id="lbCode" dir="ltr">----</b></div><button class="pill link" id="lbShare" data-i18n="lb.share">שיתוף הקוד</button></div>
+          <div class="track-card lb-track">
+            <div class="tc-row"><button class="tc-arrow" id="lbPrev" aria-label="המסלול הקודם" data-i18n-aria="menu.prevTrack" data-i18n="arrow.prev">›</button><div class="tc-name" id="lbTrack">—</div><button class="tc-arrow" id="lbNext" aria-label="המסלול הבא" data-i18n-aria="menu.nextTrack" data-i18n="arrow.next">‹</button></div>
+            <div class="tc-meta" id="lbMeta"></div>
+            <div class="seg lb-laps" id="lbLaps"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+          </div>
+          <button class="btn primary" id="lbGo">מוכן</button>
+        </div>
+        <div class="on-main"><div class="lb-players" id="lbPlayers"></div><p class="lb-note" id="lbNote"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nameDlg" class="screen modal">
+    <div class="panel name-panel">
+      <h2 data-i18n="nm.title">השם שלך במרוצים</h2>
+      <p class="muted small" data-i18n="nm.rules">2 עד 16 תווים: אותיות בעברית או באנגלית, ספרות ורווח. השם יופיע לשחקנים אחרים.</p>
+      <input id="nmInput" maxlength="16" autocomplete="nickname" spellcheck="false">
+      <p class="nm-err" id="nmErr"></p>
+      <div class="row2"><button class="btn" id="nmCancel" data-i18n="ed.cancel">ביטול</button><button class="btn primary" id="nmSave" data-i18n="ed.save">שמירה</button></div>
+    </div>
+  </section>
+
+  <section id="hud" class="screen">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-race">
+          <div class="hr-pos" id="hudPosBox"><b id="hudPos">4</b><span id="hudField">/6</span></div>
+          <div class="hr-main">
+            <div class="hr-lap"><span data-i18n="hud.lap">הקפה</span><b id="hudLap">1/3</b></div>
+            <div class="hr-time" id="hudTime">0:00.000</div>
+            <div class="hr-best"><span id="hudBestLabel" data-i18n="hud.best">הטובה</span><b id="hudBest">--:--.---</b></div>
+            <div class="hr-best" id="hudDeltaRow" hidden><span data-i18n="hud.ghost">מול הרוח</span><b id="hudDelta" class="delta">+0.00</b></div>
+          </div>
+        </div>
+        <div class="hud-rel" id="hudRel" hidden></div>
+        <div class="pos-toast" id="posToast" aria-live="polite" hidden></div>
+      </div>
+      <button class="icon-btn" id="btnPause" aria-label="השהיה" data-i18n-aria="hud.pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <canvas id="minimap" width="150" height="110" aria-hidden="true"></canvas>
+    </div>
+    <div class="lights" id="hudLights"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="chain" id="hudChain" hidden><b id="chainPts">0</b><span id="chainMult">×1</span></div>
+    <div id="tags" aria-hidden="true"></div>
+    <div class="speedo">
+      <div class="rpm"><i id="rpmBar"></i></div>
+      <div class="sp-row"><b id="hudSpeed">0</b><span class="unit" data-i18n="unit.kmh">קמ״ש</span><span class="gear" id="hudGear">1</span></div>
+      <div class="nitro"><i id="nitroBar"></i><span data-i18n="hud.nitro">ניטרו</span></div>
+    </div>
+    <div id="controls"></div>
+    <div class="fps" id="fps" hidden></div>
+  </section>
+
+  <section id="podium" class="screen">
+    <div class="pod-title"><span class="pod-k" data-i18n="pod.k">טקס הפודיום</span></div>
+    <button class="btn pod-skip" id="btnPodSkip"><span data-i18n="pod.skip">לתוצאות</span> ›</button>
+  </section>
+
+  <section id="pause" class="screen modal">
+    <div class="panel">
+      <h2 data-i18n="pause.title">הפסקה</h2>
+      <button class="btn primary" id="btnResume" data-i18n="pause.resume">המשך</button>
+      <button class="btn" id="btnRestart" data-i18n="pause.restart">התחל מחדש</button>
+      <button class="btn" id="btnRecover" data-i18n="pause.recover">החזר למסלול</button>
+      <div class="row2"><button class="btn" id="btnCam" data-i18n="pause.camera">מצלמה</button><button class="btn" id="btnPauseSettings" data-i18n="pause.settings">הגדרות</button></div>
+      <button class="btn ghost" id="btnQuit" data-i18n="pause.quit">לתפריט הראשי</button>
+    </div>
+  </section>
+
+  <section id="finish" class="screen modal">
+    <div class="panel wide">
+      <div class="fin-hero" id="finHero" aria-hidden="true"></div>
+      <div class="fin-head"><div class="fin-pos" id="finPos" hidden></div><div><div class="fin-k" id="finTitle" data-i18n="fin.done">סיימת!</div>
+      <div class="fin-time" id="finTotal">0:00.000</div></div></div>
+      <div class="fin-career" id="finCareer" hidden></div>
+      <div class="fin-badges" id="finBadges"></div>
+      <p class="fin-wait" id="finWait" hidden></p>
+      <table class="results" id="finResults" hidden></table>
+      <table class="laps" id="finLaps"></table>
+      <div class="fin-foot"><div class="fin-coins">+<b id="finCoins">0</b> <span data-i18n="fin.coins">מטבעות</span></div><button class="btn" id="btnReplay" data-i18n="fin.replay">שידור חוזר</button><button class="btn primary" id="btnAgain" data-i18n="fin.again">עוד מרוץ</button><button class="btn" id="btnFinMenu" data-i18n="fin.menu">תפריט</button></div>
+    </div>
+  </section>
+
+  <section id="settings" class="screen modal">
+    <div class="panel wide set-panel">
+      <div class="set-head"><h2 data-i18n="set.title">הגדרות</h2>
+        <div class="seg set-tabs" id="setTabs" role="tablist"><button data-v="controls" class="sel" data-i18n="set.tab.controls">שליטה</button><button data-v="driving" data-i18n="set.tab.driving">נהיגה</button><button data-v="music" data-i18n="set.tab.music">מוזיקה</button><button data-v="system" data-i18n="set.tab.system">מערכת</button><button data-v="online" data-i18n="set.tab.online">אונליין</button></div>
+      </div>
+      <div class="set-pane" data-pane="controls">
+        <div class="set"><label data-i18n="set.controls">היגוי</label>
+          <div class="seg scheme" data-set="controls">
+            <button data-v="buttons"><svg viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg><span data-i18n="scheme.buttons">חצים</span></button>
+            <button data-v="wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 11h6M14.5 11h6M12 14.5V21"/></svg><span data-i18n="scheme.wheel">הגה</span></button>
+            <button data-v="slider"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="15" cy="12" r="4.2"/></svg><span data-i18n="scheme.slider">החלקה</span></button>
+            <button data-v="tilt"><svg viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="2.2" transform="rotate(-18 12 12)"/><path d="M2.5 8.5a10 10 0 0 0 0 7M21.5 8.5a10 10 0 0 1 0 7"/></svg><span data-i18n="scheme.tilt">הטיה</span></button>
+          </div></div>
+        <div class="set"><label data-i18n="set.skin">עיצוב כפתורים</label>
+          <div class="seg skins" data-set="ctlSkin"><button data-v="glass"><i class="sk sk-glass"></i><span data-i18n="skin.glass">זכוכית</span></button><button data-v="carbon"><i class="sk sk-carbon"></i><span data-i18n="skin.carbon">קרבון</span></button><button data-v="neon"><i class="sk sk-neon"></i><span data-i18n="skin.neon">ניאון</span></button></div></div>
+        <div class="set"><label data-i18n="set.layout">מיקום וגודל</label><button class="btn layout-btn" id="btnLayout"><svg viewBox="0 0 24 24"><rect x="3" y="13" width="7" height="7" rx="3.5"/><rect x="14" y="11" width="7" height="9" rx="2"/><path d="M12 3v6M9 6h6"/></svg><span data-i18n="set.layoutBtn">סידור הכפתורים</span></button></div>
+        <div class="set"><label data-i18n="set.sens">רגישות היגוי</label><div class="range-row"><input type="range" id="sens" min="0.6" max="1.6" step="0.05"><output id="sensV">100%</output></div></div>
+        <div class="set"><label data-i18n="set.vibrate">רטט</label><div class="seg" data-set="vibrate"><button data-v="true" data-i18n="on">פועל</button><button data-v="false" data-i18n="off">כבוי</button></div></div>
+      </div>
+      <div class="set-pane" data-pane="driving" hidden>
+        <div class="set"><label data-i18n="set.steerAssist">סיוע היגוי</label><div class="seg" data-set="steerAssist"><button data-v="off" data-i18n="assist.off">כבוי</button><button data-v="normal" data-i18n="assist.normal">רגיל</button><button data-v="strong" data-i18n="assist.strong">חזק</button></div></div>
+        <div class="set"><label data-i18n="set.brakeAssist">סיוע בלימה</label><div class="seg" data-set="brakeAssist"><button data-v="off" data-i18n="assist.off">כבוי</button><button data-v="normal" data-i18n="assist.normal">רגיל</button><button data-v="full" data-i18n="assist.full">מלא</button></div></div>
+        <div class="set"><label data-i18n="set.autoGas">גז אוטומטי</label><div class="seg" data-set="autoGas"><button data-v="true" data-i18n="on">פועל</button><button data-v="false" data-i18n="off">כבוי</button></div></div>
+        <p class="muted small set-note" data-i18n="assist.hint">סיוע היגוי: הרכב פונה חזק בלי להחליק החוצה ועוצר כשמרפים. במצב חזק הוא גם נצמד לכביש לבד. סיוע בלימה: מאט לבד לפני פניות.</p>
+        <div class="set"><label data-i18n="set.difficulty">קושי יריבים</label><div class="seg" data-set="difficulty"><button data-v="easy" data-i18n="diff.easy">קל</button><button data-v="normal" data-i18n="diff.normal">רגיל</button><button data-v="hard" data-i18n="diff.hard">קשה</button></div></div>
+        <div class="set"><label data-i18n="set.raceLength">אורך מרוץ</label><div class="seg" data-set="raceLength"><button data-v="short" data-i18n="len.short">קצר</button><button data-v="normal" data-i18n="len.normal">רגיל</button><button data-v="long" data-i18n="len.long">ארוך</button></div></div>
+      </div>
+      <div class="set-pane" data-pane="music" hidden>
+        <div class="set"><label data-i18n="set.music">מוזיקה</label><input type="range" id="music" min="0" max="1" step="0.05"></div>
+        <div class="set"><label data-i18n="my.mode">שירים במרוץ</label>
+          <div class="seg" data-set="myMusic"><button data-v="off" data-i18n="my.off">של המשחק</button><button data-v="mix" data-i18n="my.mix">יחד</button><button data-v="only" data-i18n="my.only">רק שלי</button></div></div>
+        <div class="my-songs">
+          <div class="my-head"><b data-i18n="my.title">השירים שלי</b>
+            <label class="btn my-add"><input type="file" id="myAdd" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple hidden><span data-i18n="my.add">הוספת שירים מהטלפון</span></label></div>
+          <ul id="myList" class="my-list"></ul>
+          <p class="muted small" id="myNote" data-i18n="my.empty">עוד לא הוספת שירים. הם נשמרים בטלפון ומתנגנים גם בלי אינטרנט.</p>
+        </div>
+      </div>
+      <div class="set-pane" data-pane="system" hidden>
+        <div class="set"><label data-i18n="set.lang">שפה</label><div class="seg" data-set="lang"><button data-v="he" lang="he">עברית</button><button data-v="en" lang="en">English</button></div></div>
+        <div class="set"><label data-i18n="set.quality">גרפיקה</label>
+          <div class="seg" data-set="quality"><button data-v="auto" data-i18n="q.auto">אוטו׳</button><button data-v="low" data-i18n="q.low">נמוך</button><button data-v="medium" data-i18n="q.medium">בינוני</button><button data-v="high" data-i18n="q.high">גבוה</button><button data-v="ultra" data-i18n="q.ultra">אולטרה</button></div></div>
+        <div class="set"><label data-i18n="set.fps">קצב פריימים</label><div class="seg" data-set="fps"><button data-v="60" data-i18n="fps.60">60 חלק</button><button data-v="30" data-i18n="fps.30">30 חוסך סוללה</button></div></div>
+        <div class="set"><label data-i18n="set.volume">עוצמת קול</label><input type="range" id="volume" min="0" max="1" step="0.05"></div>
+        <div class="set"><label data-i18n="set.showFps">מונה FPS</label><div class="seg" data-set="showFps"><button data-v="true" data-i18n="show">הצג</button><button data-v="false" data-i18n="hide">הסתר</button></div></div>
+        <p class="muted small" id="gpuInfo"></p>
+        <div class="set-btns"><button class="btn" id="btnIntro" data-i18n="set.intro">סרטון הפתיחה</button><button class="btn" id="btnReveal" data-i18n="set.reveal">חשיפת הרכב</button><button class="btn" id="btnCredits" data-i18n="set.credits">קרדיטים ורישיונות</button><button class="btn" id="btnPrivacy" data-i18n="set.privacy">מדיניות פרטיות</button><button class="btn" id="btnMotions" data-i18n="set.motions">תנועות הנהג</button></div>
+      </div>
+      <div class="set-pane" data-pane="online" hidden>
+        <div class="set"><label data-i18n="set.share">שליחת הזמנים שלי לטבלאות העולמיות</label><div class="seg" data-set="shareLaps"><button data-v="true" data-i18n="on">כן</button><button data-v="false" data-i18n="off">לא</button></div></div>
+        <div class="set"><label for="setServer" data-i18n="set.server">כתובת שרת המשחק</label><input id="setServer" class="text-in" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></div>
+        <p class="muted small" data-i18n="set.serverHint">ריק: השרת שממנו נפתח המשחק. משנים רק אם הותקן שרת בכתובת אחרת.</p>
+        <p class="muted small" id="setOnlineInfo"></p>
+        <button class="link-btn" id="btnPrivacyOnline" data-i18n="set.privacyOnline">מה נשלח לשרת? מדיניות הפרטיות</button>
+      </div>
+      <button class="btn primary set-close" id="btnSettingsClose" data-i18n="set.save">שמור וחזור</button>
+    </div>
+  </section>
+
+  <section id="editor" class="screen">
+    <div id="edLayer"></div>
+    <div class="ed-bar">
+      <div class="seg ed-schemes" id="edSchemes"><button data-v="buttons" data-i18n="scheme.buttons">חצים</button><button data-v="wheel" data-i18n="scheme.wheel">הגה</button><button data-v="slider" data-i18n="scheme.slider">החלקה</button><button data-v="tilt" data-i18n="scheme.tilt">הטיה</button></div>
+      <label class="ed-op"><span data-i18n="ed.opacity">שקיפות</span><input type="range" id="edOpacity" min="0.3" max="1" step="0.05"></label>
+      <button class="btn" id="edReset" data-i18n="ed.reset">איפוס</button>
+      <button class="btn" id="edCancel" data-i18n="ed.cancel">ביטול</button>
+      <button class="btn primary" id="edSave" data-i18n="ed.save">שמירה</button>
+    </div>
+    <div class="ed-hint" id="edHint" data-i18n="ed.hint">גררו כפתור כדי להזיז אותו · הקישו עליו כדי לשנות גודל</div>
+    <div class="ed-size" id="edSize" hidden><b id="edSel"></b><span data-i18n="ed.size">גודל</span><input type="range" id="edSizeR" min="0.6" max="1.6" step="0.05"><output id="edSizeV">100%</output></div>
+  </section>
+
+  <section id="motions" class="mo-panel" aria-label="תנועות"><div class="mo-head"><b data-i18n="mo.title">כל התנועות</b><button class="btn" id="moClose" data-i18n="mo.close">סגור</button></div><div class="mo-list" id="moList"></div></section>
+    <section id="credits" class="screen modal">
+    <div class="panel wide">
+      <h2 data-i18n="credits.title">קרדיטים ורישיונות</h2>
+      <ul class="credits">
+        <li data-i18n-html="credits.0"></li>
+        <li data-i18n-html="credits.1"></li>
+        <li data-i18n-html="credits.2"></li>
+        <li data-i18n-html="credits.3"></li>
+        <li data-i18n-html="credits.4"></li>
+        <li data-i18n-html="credits.5"></li>
+        <li data-i18n-html="credits.6"></li>
+        <li data-i18n-html="credits.8"></li>
+        <li data-i18n-html="credits.9"></li>
+        <li data-i18n-html="credits.10"></li>
+        <li data-i18n-html="credits.7"></li>
+      </ul>
+      <button class="btn primary" id="btnCreditsClose" data-i18n="credits.close">סגור</button>
+    </div>
+  </section>
+  <section id="privacy" class="screen modal">
+    <div class="panel wide policy">
+      <h2 data-i18n="privacy.title">מדיניות פרטיות</h2>
+      <div class="policy-body" id="privacyBody"></div>
+      <button class="btn primary" id="btnPrivacyClose" data-i18n="privacy.close">סגור</button>
+    </div>
+  </section>
+
+  <div id="raceCurtain" class="race-curtain" aria-hidden="true"><b id="rcTrack"></b><small data-i18n="race.preparing">מכין את המרוץ…</small><i class="rc-bar"></i></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="rotate"><div><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 12a9 9 0 0 1 9-9"/></svg><p data-i18n="rotate.msg">סובבו את הטלפון לרוחב</p><button class="btn" id="btnRotateDismiss" data-i18n="rotate.play">שחק בכל זאת</button></div></div>
+</div>
+</body>
+</html>
