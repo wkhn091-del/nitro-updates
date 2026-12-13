@@ -13,7 +13,11 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.endsWith('/live-sw.js') || url.pathname.endsWith('/sw.js')) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req, { ignoreSearch: true });
+    const path = url.pathname.replace(/^\//, '');
+    const hit = await cache.match(req, { ignoreSearch: true })
+      || await cache.match('./' + path)
+      || await cache.match(path)
+      || (path === '' || path.endsWith('/') ? await cache.match('./index.html') : null);
     if (hit) return hit;
     if (req.mode === 'navigate') {
       const idx = await cache.match('./index.html') || await cache.match('index.html') || await cache.match('/index.html');

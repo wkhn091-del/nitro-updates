@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>ניטרו — מרוץ מטורף</title>
 <link rel="preload" as="image" href="./assets/images/driver/driver_fullbody_car.jpeg" fetchpriority="high">
-  <script type="module" crossorigin src="./assets/index-BzidqCKs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dl_Ig7kQ.css">
+  <script type="module" crossorigin src="./assets/index-CfOssW8R.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-EVf8YU4W.css">
 </head>
 <body>
 <canvas id="game" aria-label="משחק מרוצים" data-i18n-aria="app.canvas"></canvas>
@@ -332,6 +332,7 @@
       </div>
       <div class="set-pane" data-pane="music" hidden>
         <div class="set"><label data-i18n="set.music">מוזיקה</label><input type="range" id="music" min="0" max="1" step="0.05"></div>
+        <div class="set bg-song"><label for="bgSong" data-i18n="set.backgroundSong">שיר רקע</label><select id="bgSong"></select></div>
         <div class="song-filter">
           <button type="button" class="btn song-filter-btn" id="songFilterBtn" aria-expanded="false" aria-controls="songFilterPanel"><span data-i18n="filter.premium">סינון פרימיום</span></button>
           <div class="song-filter-panel" id="songFilterPanel" hidden>
@@ -359,6 +360,7 @@
         <div class="set"><label data-i18n="set.volume">עוצמת קול</label><input type="range" id="volume" min="0" max="1" step="0.05"></div>
         <div class="set"><label data-i18n="set.showFps">מונה FPS</label><div class="seg" data-set="showFps"><button data-v="true" data-i18n="show">הצג</button><button data-v="false" data-i18n="hide">הסתר</button></div></div>
         <p class="muted small" id="gpuInfo"></p>
+        <p class="muted small" id="updateStatus" data-update-status></p>
         <div class="set-btns"><button class="btn" id="btnIntro" data-i18n="set.intro">סרטון הפתיחה</button><button class="btn" id="btnReveal" data-i18n="set.reveal">חשיפת הרכב</button><button class="btn" id="btnCredits" data-i18n="set.credits">קרדיטים ורישיונות</button><button class="btn" id="btnPrivacy" data-i18n="set.privacy">מדיניות פרטיות</button><button class="btn" id="btnMotions" data-i18n="set.motions">תנועות הנהג</button></div>
       </div>
       <div class="set-pane" data-pane="online" hidden>
